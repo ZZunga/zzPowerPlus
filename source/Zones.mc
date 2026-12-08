@@ -1,5 +1,7 @@
+using Toybox.Application.Properties;
 using Toybox.Application.Storage;
 using Toybox.Lang;
+using Toybox.UserProfile;
 
 // 파워존 계산 + 존별 누적 시간.
 //
@@ -27,7 +29,47 @@ module Zones {
     var ssMs = 0;
     var nmMs = 0;
 
-    // 존 경계 읽기: 직접 입력 > FTP 계산
+    const SIG_KEY = "pzsrc";   // 마지막으로 존 값을 적을 때의 계산기준 [기준, FTP]
+
+    // 계산기준(또는 FTP)이 바뀌었는지 본다. 바뀌었으면 새 기준을 저장하고 true.
+    //   기준: -2 수동 입력 / -1 기기 프로필 / 0 Coggan / 1 Stages
+    function basisChanged(cfg) {
+        var now = [cfg.manualZone ? -2 : (cfg.calcZone ? cfg.calcType : -1), cfg.ftp];
+        var was = null;
+        try {
+            was = Storage.getValue(SIG_KEY);
+        } catch (ex) {
+        }
+        if (was instanceof Lang.Array && was.size() == 2
+                && was[0] == now[0] && was[1] == now[1]) {
+            return false;
+        }
+        try {
+            Storage.setValue(SIG_KEY, now);
+        } catch (ex) {
+        }
+        return true;
+    }
+
+    // 설정에 보여 줄 존 값 (수동 입력 칸). 계산·프로필 모드에서 지금 쓰는 값을 적어 둬
+    // 설정 화면에서 내 존을 숫자로 볼 수 있고, 수동 입력으로 바꾸면 그 값에서 시작한다.
+    // 달라졌을 때만 쓴다. 수동 모드에서는 사용자가 넣은 값이므로 건드리지 않는다
+    const PROP_KEYS = ["Zone1maxValue", "Zone2maxValue", "Zone3maxValue",
+                       "Zone4maxValue", "Zone5maxValue", "Zone6maxValue"];
+
+    function record(b) {
+        try {
+            for (var i = 0; i < 6; i++) {
+                if (Properties.getValue(PROP_KEYS[i]) != b[i]) {
+                    Properties.setValue(PROP_KEYS[i], b[i]);
+                }
+            }
+        } catch (ex) {
+        }
+    }
+
+    // 존 경계 읽기. 설정 "파워존 계산기준" 하나로 정하고, 고른 값이 쓸 수 없으면
+    // (수동 값이 뒤죽박죽이거나 프로필이 비어 있으면) FTP 계산으로 내려간다
     function loadBounds() {
         var cfg = Config.read();
         var ftp = cfg.ftp;
@@ -35,9 +77,19 @@ module Zones {
         ssHi = (ftp * 0.95).toNumber();
         nmLo = ftp * 2;
         bounds = null;
+        var chg = basisChanged(cfg);
+
         if (cfg.manualZone && valid(cfg.manualBounds)) {
             bounds = cfg.manualBounds;
             return;
+        }
+        if (!cfg.calcZone) {        // 기기 사용자 프로필
+            var z = profileBounds();
+            if (valid(z)) {
+                bounds = z;
+                record(z);          // 프로필은 가민 앱에서 바뀔 수 있어 값으로 비교해 적는다
+                return;
+            }
         }
         var pct = CALC[cfg.calcType];
         var b = new [6];
@@ -46,7 +98,32 @@ module Zones {
         }
         if (valid(b)) {
             bounds = b;
+            if (chg) {              // 계산기준·FTP 가 바뀐 경우에만 다시 적는다
+                record(b);
+            }
         }
+    }
+
+    // 기기 사용자 프로필의 파워존 (자전거 고정). 가민은 존 7개의 경계를 주므로
+    // 맨 앞 하한을 빼고 Z1~Z6 최대 6개를 쓴다
+    function profileBounds() {
+        try {
+            if (!(UserProfile has :getPowerZones)) {
+                return null;
+            }
+            var z = UserProfile.getPowerZones(UserProfile.HR_ZONE_SPORT_BIKING);
+            if (z == null) {
+                return null;
+            }
+            if (z.size() >= 7) {
+                return [z[1], z[2], z[3], z[4], z[5], z[6]];
+            }
+            if (z.size() == 6) {
+                return [z[0], z[1], z[2], z[3], z[4], z[5]];
+            }
+        } catch (ex) {
+        }
+        return null;
     }
 
     // 6개, 모두 양수, 오름차순일 때만 사용

@@ -1,5 +1,5 @@
 <properties>
-    <property id="appVersion" type="string">1.0.2</property>
+    <property id="appVersion" type="string">1.0.3</property>
 
     <!-- 메인 값: 0=순간 1=3초 평균(기본) 2=10초 평균 -->
     <property id="mainDataMode" type="number">1</property>
@@ -8,10 +8,13 @@
 
     <!-- FTP (W). 파워존 계산과 IF·TSS 에 씀 -->
     <property id="FTP" type="number">200</property>
-    <!-- 파워존 계산: 0=Coggan(55/75/90/105/120/150%) 1=Stages(59/79/90/104/120/150%) -->
+    <!-- 파워존 계산기준 (이 값 하나로 정해진다):
+         0 Coggan(기본, 55/75/90/105/120/150%) 1 Stages(59/79/90/104/120/150%)
+         8 기기 사용자 프로필 / 7 수동 입력 (아래 Zone 값 사용) -->
     <property id="calcTypePZ" type="number">0</property>
-    <!-- 파워존 직접 입력 (켜면 FTP 계산 대신 사용). 각 존 최대 W -->
+    <!-- 1.0.2 까지 쓰던 "직접 입력" 스위치. 설정 화면에서 뺐고 이전 값 이사에만 쓴다 -->
     <property id="manualPowerZone" type="boolean">false</property>
+    <!-- 존별 최대 W. 수동 입력일 때 읽고, 계산·프로필일 때는 지금 쓰는 값을 적어 둔다 -->
     <property id="Zone1maxValue" type="number">110</property>
     <property id="Zone2maxValue" type="number">150</property>
     <property id="Zone3maxValue" type="number">180</property>
@@ -37,6 +40,6 @@
     <property id="colorHigh" type="number">0</property>
     <property id="colorLow" type="number">0</property>
 
-    <!-- 배경색: 0=기기 화면색에 맞춤(기본) 1=검정/흰색 그대로 2=투명(안 칠함) -->
+    <!-- 배경색: 0=기기 화면색에 맞춤(기본) 1=검정/흰색 그대로 (2=투명은 없앴다) -->
     <property id="bgMode" type="number">0</property>
 </properties>

@@ -14,7 +14,9 @@
     <string id="powerTSS">TSS</string>
     <string id="none_title">없음</string>
     <string id="FTP_title">FTP (W)</string>
-    <string id="calcTypePZ_title">파워존 계산 방식</string>
+    <string id="calcTypePZ_title">파워존 계산기준</string>
+    <string id="profilePZ">기기 사용자 프로필</string>
+    <string id="manualPZ">수동 입력</string>
     <string id="CogganPZ">Coggan (55/75/90/105/120/150%)</string>
     <string id="StagesPZ">Stages (59/79/90/104/120/150%)</string>
     <string id="manualPowerZone_title">파워존 직접 입력</string>

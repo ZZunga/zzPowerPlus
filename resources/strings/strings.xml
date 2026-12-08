@@ -14,7 +14,9 @@
     <string id="powerTSS">TSS</string>
     <string id="none_title">None</string>
     <string id="FTP_title">FTP (W)</string>
-    <string id="calcTypePZ_title">Power zone method</string>
+    <string id="calcTypePZ_title">Zone calculation basis</string>
+    <string id="profilePZ">Device user profile</string>
+    <string id="manualPZ">Manual entry</string>
     <string id="CogganPZ">Coggan (55/75/90/105/120/150%)</string>
     <string id="StagesPZ">Stages (59/79/90/104/120/150%)</string>
     <string id="manualPowerZone_title">Enter power zones manually</string>

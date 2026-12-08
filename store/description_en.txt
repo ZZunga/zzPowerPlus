@@ -59,11 +59,20 @@ A rebuilt version of zzPowerChart.
 - Time in each zone (%) is saved in the activity summary.
 
 [Supported devices]
-Edge 540 / 550 / 840 / 850 / 1040 / 1050 / 1060
+Edge 540 / 550 / 840 / 850 / 1040 / 1050 / 1060 / Explore 3 / Explore 3 Plus / MTB
 
 Change settings in the Garmin Connect IQ app or Garmin Express.
 
 [What's new]
+v1.0.3
+- Power zone settings are now a single list, "Zone calculation basis": Coggan, Device user profile, Stages, or Manual entry.
+  A separate "manual entry" switch used to decide this, so leaving it on meant changing your FTP did nothing. Picking a basis is now enough, and existing settings are carried over.
+- The device user profile's power zones can now be used (cycling profile).
+- When the basis or FTP changes, the resulting zone values are written into the Zone settings, so you can see your zones as numbers and start from them if you switch to manual entry.
+- Fixed the light background showing as grey (Edge 1050/1060).
+- Removed the "transparent" background option. Without painting, text from the previous frame stayed on screen. Devices set to transparent now use "match device screen".
+- Text colour now follows the device when it switches between day and night mode.
+- Added support for Edge Explore 3 / Explore 3 Plus / MTB.
 v1.0.2
 - Background setting added (match device screen / plain black & white / transparent)
   Addresses the data field background not matching built-in fields on Edge 1050/1060.

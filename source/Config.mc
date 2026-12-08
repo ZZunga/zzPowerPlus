@@ -10,8 +10,12 @@ module Config {
     enum {
         BG_AUTO  = 0,   // 기기 화면과 같은 색으로 칠함 (1050/1060 은 #17181D / 남색 글씨)
         BG_PLAIN = 1,   // 기기가 알려준 검정 / 흰색 그대로
-        BG_CLEAR = 2    // 칠하지 않음 (기기 배경이 그대로 비침)
+        BG_CLEAR = 2    // 더는 쓰지 않음 (칠하지 않으면 앞 화면 글자가 남아 겹친다)
     }
+
+    // 파워존 계산기준 (calcTypePZ). 0 Coggan, 1 Stages 는 FTP 로 계산
+    const CALC_MANUAL  = 7;   // 수동 입력 (Zone 값 사용)
+    const CALC_PROFILE = 8;   // 기기 사용자 프로필
 
     // 메인 값 (mainDataMode)
     enum {
@@ -67,7 +71,8 @@ module Config {
 
         // 파워존: 직접 입력 > FTP 계산 (Coggan / Stages)
         var ftp         = 200;
-        var calcType    = 0;        // 0 Coggan, 1 Stages
+        var calcType    = 0;        // 0 Coggan, 1 Stages (계산에 쓰는 값)
+        var calcZone    = true;     // FTP 로 계산하는 중인가
         var manualZone  = false;
         var manualBounds = null;    // [Z1최대 .. Z6최대]
 
@@ -128,9 +133,17 @@ module Config {
         s.typeAnalysis = _bool("typeAnalysis", true);
 
         s.ftp         = _num("FTP", 200, 50, 600);
-        s.calcType    = _num("calcTypePZ", 0, 0, 1);
-        s.manualZone  = _bool("manualPowerZone", false);
+        // 파워존 계산기준은 calcTypePZ 하나로 정한다 (우선순위 없음):
+        // 0 Coggan(기본) / 1 Stages / 8 기기 사용자 프로필 / 7 수동 입력
+        var ct = _num("calcTypePZ", 0, 0, CALC_PROFILE);
+        if (ct > 1 && ct != CALC_MANUAL && ct != CALC_PROFILE) {
+            ct = 0;
+        }
+        s.calcType    = ct;
+        s.manualZone  = (ct == CALC_MANUAL);
+        s.calcZone    = (ct <= 1);
         if (s.manualZone) {
+            s.calcType = 0;         // CALC 표의 범위를 벗어나지 않게
             s.manualBounds = [
                 _num("Zone1maxValue", 110, 10, 3000),
                 _num("Zone2maxValue", 150, 10, 3000),
@@ -144,7 +157,8 @@ module Config {
         s.threshold   = _num("threshold", 5, 0, 100);
         s.colorHigh   = _num("colorHigh", COLOR_DEFAULT, 0, 11);
         s.colorLow    = _num("colorLow", COLOR_DEFAULT, 0, 11);
-        s.bgMode      = _num("bgMode", BG_AUTO, 0, 2);
+        // 2(투명)로 저장해 둔 기기는 0(자동)으로 읽는다
+        s.bgMode      = (_num("bgMode", BG_AUTO, 0, 2) == BG_PLAIN) ? BG_PLAIN : BG_AUTO;
         _cache = s;
         return s;
     }

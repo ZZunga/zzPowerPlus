@@ -27,6 +27,8 @@ class zzPowerPlusView extends WatchUi.DataField {
     hidden var mBig = false;        // 1050/1060 (화면폭 480 이상)
     hidden var mCfg = null;
     hidden var mDark = false;
+    // 기기 야간 모드. 배경이 투명일 때 밝기를 정하는 데 쓴다 (앱의 onNightModeChanged 에서 갱신)
+    hidden var mNightMode = false;
     hidden var mFg = Graphics.COLOR_BLACK;
     hidden var mDim = Graphics.COLOR_DK_GRAY;
     hidden var mBucket = 0;
@@ -301,6 +303,12 @@ class zzPowerPlusView extends WatchUi.DataField {
 
     // ---- 그리기 ----------------------------------------------------
 
+    // 기기 야간 모드 읽기
+    function readNightMode() {
+        var ds = System.getDeviceSettings();
+        mNightMode = (ds has :isNightModeEnabled) ? (ds.isNightModeEnabled == true) : false;
+    }
+
     function onUpdate(dc) {
         var cfg = Config.read();
         if (mFrame == null || mFrame.w != dc.getWidth() || mFrame.h != dc.getHeight()) {
@@ -311,29 +319,28 @@ class zzPowerPlusView extends WatchUi.DataField {
         // 배경색 (설정 bgMode)
         //   0 자동 : 1050/1060 은 기기 화면과 같은 색으로 칠한다 (#17181D / 남색 글씨)
         //   1 그대로 : 기기가 알려준 검정·흰색 그대로 칠한다
-        //   2 투명 : 아예 칠하지 않아 기기 배경이 그대로 비친다 (테마가 무엇이든 일치)
         var bg = getBackgroundColor();
         var sysClear = (bg == Graphics.COLOR_TRANSPARENT);   // 기기가 "투명"이라고 알려준 경우
-        var dark = (bg == Graphics.COLOR_BLACK || sysClear);
+        // 투명이면 배경색으로 주야를 알 수 없으니 기기 야간 모드를 본다
+        if (sysClear) { readNightMode(); }
+        var dark = (bg == Graphics.COLOR_BLACK) || (sysClear && mNightMode);
         var soft = mBig && (cfg.bgMode != Config.BG_PLAIN);
         var fg;
         if (dark) {
             bg = soft ? 0x17181D : Graphics.COLOR_BLACK;
             fg = Graphics.COLOR_WHITE;
         } else {
-            bg = soft ? 0xDCDCDC : Graphics.COLOR_WHITE;   // 1050/1060 의 밝은 배경은 순백이 아니다
-            fg = soft ? 0x313152 : Graphics.COLOR_BLACK;
+            // 밝은 배경은 1050/1060 도 순흰색이다. 전에 0xDCDCDC 로 칠했더니
+            // 1050 사용자가 회색으로 보인다고 알려왔다 (어두운 쪽 0x17181D 만 실측값)
+            bg = Graphics.COLOR_WHITE;
+            fg = Graphics.COLOR_BLACK;
         }
         var dim = dark ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY;
         var boltColor = dark ? Graphics.COLOR_YELLOW : Graphics.COLOR_ORANGE;   // 번개 색
 
         mBg = bg;
-        // 지우기만 투명으로 (mBg 는 도형 속을 파낼 때 쓰므로 실제 색 유지).
-        // 자동 모드에서도 기기가 투명이라고 알려줬으면 칠하지 않는다 - 그게 색이 어긋나던 원인.
-        var noFill = (cfg.bgMode == Config.BG_CLEAR)
-                  || (cfg.bgMode == Config.BG_AUTO && sysClear);
-        var clearBg = noFill ? Graphics.COLOR_TRANSPARENT : bg;
-        dc.setColor(clearBg, clearBg);
+        // 늘 칠한다. 칠하지 않으면 앞 화면 글자가 안 지워져 겹쳐 보인다
+        dc.setColor(bg, bg);
         dc.clear();
         if (dc has :setAntiAlias) {
             dc.setAntiAlias(true);
