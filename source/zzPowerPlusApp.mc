@@ -21,7 +21,7 @@ class zzPowerPlusApp extends Application.AppBase {
 
     // 업데이트한 기기의 설정 화면에도 새 버전이 보이게 덮어쓴다.
     // onStart() 는 백그라운드에서도 불려 설정을 못 쓰므로 여기서 한다
-    const APP_VERSION = "1.0.3";
+    const APP_VERSION = "1.0.4";
 
     function getInitialView() {
         if (Application.Properties.getValue("appVersion") != APP_VERSION) {

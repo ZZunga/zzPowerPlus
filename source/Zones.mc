@@ -117,11 +117,19 @@ module Zones {
             if (z == null) {
                 return null;
             }
+            var b = null;
             if (z.size() >= 7) {
-                return [z[1], z[2], z[3], z[4], z[5], z[6]];
+                b = [z[1], z[2], z[3], z[4], z[5], z[6]];
+            } else if (z.size() == 6) {
+                b = [z[0], z[1], z[2], z[3], z[4], z[5]];
             }
-            if (z.size() == 6) {
-                return [z[0], z[1], z[2], z[3], z[4], z[5]];
+            if (b != null) {
+                for (var i = 0; i < 6; i++) {
+                    if (!(b[i] instanceof Lang.Number)) {
+                        return null;    // 기기가 파워존을 안 주는 경우
+                    }
+                }
+                return b;
             }
         } catch (ex) {
         }

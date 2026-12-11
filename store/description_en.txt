@@ -64,6 +64,8 @@ Edge 540 / 550 / 840 / 850 / 1040 / 1050 / 1060 / Explore 3 / Explore 3 Plus / M
 Change settings in the Garmin Connect IQ app or Garmin Express.
 
 [What's new]
+v1.0.4
+- Fixed the field stopping, with no power shown, when the zone calculation basis was set to "Device user profile" and the device had no power zones set. It now falls back to the Coggan calculation.
 v1.0.3
 - Power zone settings are now a single list, "Zone calculation basis": Coggan, Device user profile, Stages, or Manual entry.
   A separate "manual entry" switch used to decide this, so leaving it on meant changing your FTP did nothing. Picking a basis is now enough, and existing settings are carried over.
