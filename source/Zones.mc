@@ -91,7 +91,9 @@ module Zones {
                 return;
             }
         }
-        var pct = CALC[cfg.calcType];
+        // 계산기준이 수동(7)·프로필(8)인데 그 값을 못 쓴 경우 여기로 내려온다.
+        // 그 번호로 표를 찾으면 범위를 벗어나므로 Coggan/Stages 로만 고른다
+        var pct = (cfg.calcType == 1) ? CALC[1] : CALC[0];
         var b = new [6];
         for (var i = 0; i < 6; i++) {
             b[i] = (ftp * pct[i]).toNumber();
